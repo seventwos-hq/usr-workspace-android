@@ -566,8 +566,12 @@ class AndroidMediaPreProcessorTest : RobolectricTest() {
         .also {
             if (!it.exists()) {
                 it.outputStream().use { cache ->
-                    context.assets.open(fileName).use { inputStream ->
-                        inputStream.copyTo(cache)
+                    // Large assets are stored as numbered parts to keep each git blob small.
+                    val names = if (fileName == "image.jpeg") List(3) { "image.jpeg.part$it" } else listOf(fileName)
+                    names.forEach { name ->
+                        context.assets.open(name).use { inputStream ->
+                            inputStream.copyTo(cache)
+                        }
                     }
                 }
             }

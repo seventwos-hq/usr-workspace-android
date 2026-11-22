@@ -1,3 +1,4 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:97a22915f50ba62605a8e3f6ba8e8099c1d601d2aa929c2879197b41531ce4dc
-size 210
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect x="0" y="0" width="800" height="600" fill="#ff0000"/>
+  <circle cx="400" cy="300" r="200" fill="#00ff00"/>
+</svg>
