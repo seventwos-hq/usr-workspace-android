@@ -15,6 +15,7 @@ import io.element.android.libraries.matrix.api.media.MediaSource
 import io.element.android.libraries.matrix.test.media.FakeMatrixMediaLoader
 import io.element.android.libraries.matrix.test.mxc.FakeMxcTools
 import kotlinx.coroutines.test.runTest
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -66,6 +67,8 @@ class DefaultVoiceMessageMediaRepoTest {
 
     @Test
     fun `cache miss - download succeeds but file move fails`() = runTest {
+        // File permissions are not enforced for root.
+        assumeFalse(System.getProperty("user.name") == "root")
         val matrixMediaLoader = FakeMatrixMediaLoader().apply {
             path = temporaryFolder.createRustMediaFile().path
         }

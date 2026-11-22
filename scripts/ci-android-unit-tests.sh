@@ -4,7 +4,7 @@
 set -euo pipefail
 BASE_SHA="${BASE_SHA:-}"
 CORE_MODULES="libraries/core libraries/architecture libraries/androidutils"
-GRADLE_ARGS="${GRADLE_ARGS:---no-daemon --max-workers=2 --stacktrace --console=plain}"
+GRADLE_ARGS="${GRADLE_ARGS:---no-daemon --no-parallel --no-configuration-cache --max-workers=2 --stacktrace --console=plain}"
 
 if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
   git fetch --no-tags --depth=200 origin "${BASE_REF:-develop}" || true
@@ -57,5 +57,16 @@ echo "Modules tested:${tested:- none}"
 echo "Modules skipped:${skipped:- none}"
 [ -n "$tasks" ] || { echo "Nothing to test."; exit 0; }
 echo "Gradle tasks:$tasks"
-# shellcheck disable=SC2086
-./gradlew $tasks --continue $GRADLE_ARGS
+# Run in batches so one JVM never queues every module at once.
+batch_size=15
+[ "$build_wide" = 1 ] || batch_size=1000
+rc=0
+set -- $tasks
+while [ $# -gt 0 ]; do
+  n=$(( $# < batch_size ? $# : batch_size ))
+  chunk=("${@:1:$n}")
+  shift "$n"
+  echo "Gradle batch: ${chunk[*]}"
+  ./gradlew "${chunk[@]}" --continue $GRADLE_ARGS || rc=1
+done
+exit "$rc"
