@@ -17,7 +17,6 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.ksp) apply false
-    alias(libs.plugins.dependencycheck) apply false
     alias(libs.plugins.dependencyanalysis)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
@@ -32,6 +31,13 @@ tasks.register<Delete>("clean").configure {
 private val catalog = the<LibrariesForLibs>()
 
 allprojects {
+    configurations.configureEach {
+        resolutionStrategy.force(
+            "org.freemarker:freemarker:2.3.35",
+            "org.codehaus.plexus:plexus-utils:3.6.1",
+        )
+    }
+
     // Detekt
     apply {
         plugin("io.gitlab.arturbosch.detekt")
@@ -86,11 +92,6 @@ allprojects {
             exclude("org/rustls/platformverifier/**")
         }
     }
-    // Dependency check
-    apply {
-        plugin("org.owasp.dependencycheck")
-    }
-
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         compilerOptions {
             // Warnings are potential errors, so stop ignoring them

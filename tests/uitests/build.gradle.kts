@@ -27,7 +27,7 @@ tasks.withType(Test::class) {
 
 dependencies {
     // Paparazzi 1.3.2 workaround (see https://github.com/cashapp/paparazzi/blob/master/CHANGELOG.md#132---2024-01-13)
-    constraints.add("testImplementation", "com.google.guava:guava") {
+    constraints.add("testImplementation", "com.google.guava:guava:33.7.2-jre") {
         attributes {
             attribute(
                 TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
