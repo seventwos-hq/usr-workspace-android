@@ -305,8 +305,18 @@ dependencies {
 
 tasks.withType<GenerateBuildConfig>().configureEach {
     outputs.upToDateWhen { false }
-    val gitRevision = providers.of(GitRevisionValueSource::class.java) {}.get()
-    val gitBranchName = providers.of(GitBranchNameValueSource::class.java) {}.get()
+    val gitRevision = providers.of(GitRevisionValueSource::class.java) {
+        parameters.fallback.set(
+            providers.environmentVariable("GITHUB_SHA").map { it.take(8) }.orElse("unknown"),
+        )
+    }.get().replace(Regex("[^A-Za-z0-9_-]"), "_")
+    val gitBranchName = providers.of(GitBranchNameValueSource::class.java) {
+        parameters.fallback.set(
+            providers.environmentVariable("GITHUB_HEAD_REF")
+                .orElse(providers.environmentVariable("GITHUB_REF_NAME"))
+                .orElse("unknown"),
+        )
+    }.get().replace(Regex("[^A-Za-z0-9._/-]"), "_")
     android.defaultConfig.buildConfigFieldStr("GIT_REVISION", gitRevision)
     android.defaultConfig.buildConfigFieldStr("GIT_BRANCH_NAME", gitBranchName)
 }

@@ -10,6 +10,7 @@ package extension
 
 import org.gradle.api.Project
 import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.process.ExecOperations
 import java.io.ByteArrayOutputStream
@@ -17,21 +18,31 @@ import java.io.IOException
 import java.util.Properties
 import javax.inject.Inject
 
-abstract class GitRevisionValueSource : ValueSource<String, ValueSourceParameters.None> {
+abstract class GitRevisionValueSource : ValueSource<String, GitRevisionValueSource.Parameters> {
+    interface Parameters : ValueSourceParameters {
+        val fallback: Property<String>
+    }
+
     @get:Inject
     abstract val execOperations: ExecOperations
 
-    override fun obtain(): String? {
-        return execOperations.runCommand("git rev-parse --short=8 HEAD")
+    override fun obtain(): String {
+        return runCatching { execOperations.runCommand("git rev-parse --short=8 HEAD") }
+            .getOrElse { parameters.fallback.get() }
     }
 }
 
-abstract class GitBranchNameValueSource : ValueSource<String, ValueSourceParameters.None> {
+abstract class GitBranchNameValueSource : ValueSource<String, GitBranchNameValueSource.Parameters> {
+    interface Parameters : ValueSourceParameters {
+        val fallback: Property<String>
+    }
+
     @get:Inject
     abstract val execOperations: ExecOperations
 
-    override fun obtain(): String? {
-        return execOperations.runCommand("git rev-parse --abbrev-ref HEAD")
+    override fun obtain(): String {
+        return runCatching { execOperations.runCommand("git rev-parse --abbrev-ref HEAD") }
+            .getOrElse { parameters.fallback.get() }
     }
 }
 

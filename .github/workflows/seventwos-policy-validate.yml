@@ -51,6 +51,9 @@ jobs:
       - name: Validator unit tests
         run: python3 -m unittest scripts/seventwos/validate_seventwos_test.py -v
 
+      - name: GitHub tooling unit tests
+        run: python3 -m unittest discover -s tools/github -p 'test_*.py' -v
+
       - name: Resolve exact event base SHA
         id: base_sha
         env:

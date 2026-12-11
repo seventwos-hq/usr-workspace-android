@@ -98,10 +98,18 @@ jobs:
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git nodejs unzip curl ca-certificates
       - uses: actions/checkout@v4
+      # act_runner ignores container.options -v mounts, so /opt/android-sdk may not exist in the container.
+      - name: Volume dirs
+        run: |
+          set -x
+          mkdir -p /opt/android-sdk /root/.gradle
+          ls -la /opt/android-sdk /root/.gradle || true
+          df -h /opt/android-sdk /root/.gradle || true
+          free -m
       - name: Android SDK
         run: bash scripts/ci-android-sdk.sh
       - name: Android lint
-        run: ./gradlew :app:lintGplayDebug $GRADLE_ARGS "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseSerialGC"
+        run: ./gradlew :app:lintGplayDebug $GRADLE_ARGS "-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1024m -XX:+UseSerialGC"
       - name: Diagnostics on failure
         if: failure()
         run: |

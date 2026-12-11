@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+from urllib.parse import urlparse
 # Run `pip3 install requests` if not installed yet
 import requests
 # Run `pip3 install re` if not installed yet
@@ -63,8 +64,9 @@ if args.verbose:
 # Ex: https://github.com/seventwos-hq/usr-workspace-android/actions/runs/7299827320/artifacts/1131077517
 artifactUrl = args.artifactUrl
 
-# if artifactUrl starts with https://github.com
-if artifactUrl.startswith('https://github.com'):
+# Accept GitHub web URLs only for the exact HTTPS origin.
+artifactUrlParts = urlparse(artifactUrl)
+if artifactUrlParts.scheme == 'https' and artifactUrlParts.netloc == 'github.com':
     url_regex = r"https://github.com/(.+?)/(.+?)/actions/runs/.+?/artifacts/(.+)"
     result = re.search(url_regex, artifactUrl)
 
