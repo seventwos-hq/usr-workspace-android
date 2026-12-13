@@ -94,10 +94,12 @@ jobs:
       ANDROID_HOME: /opt/android-sdk
       ANDROID_SDK_ROOT: /opt/android-sdk
       GRADLE_OPTS: -Xmx256m
-      GRADLE_ARGS: --no-daemon --no-parallel --no-configuration-cache --max-workers=1 -Dorg.gradle.workers.max=1 --stacktrace --console=plain -Pkotlin.compiler.execution.strategy=in-process -Pandroid.lint.useBuildCache=false
+      GRADLE_ARGS: --no-daemon --configuration-cache --build-cache --max-workers=2 --stacktrace --console=plain -Pkotlin.compiler.execution.strategy=in-process
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git nodejs unzip curl ca-certificates
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       # act_runner ignores container.options -v mounts, so /opt/android-sdk may not exist in the container.
       - name: Volume dirs
         run: |
@@ -108,8 +110,13 @@ jobs:
           free -m
       - name: Android SDK
         run: bash scripts/ci-android-sdk.sh
-      - name: Android lint
-        run: ./gradlew :app:lintGplayDebug $GRADLE_ARGS "-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1024m -XX:+UseSerialGC"
+      - name: Lint gate self-tests
+        run: bash scripts/tests/ci-android-lint-classify.test.sh
+      - name: Android lint (changed modules)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: bash scripts/ci-android-lint.sh
       - name: Diagnostics on failure
         if: failure()
         run: |
