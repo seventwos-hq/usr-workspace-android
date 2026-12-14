@@ -89,6 +89,9 @@ jobs:
       image: eclipse-temurin:21-jdk
       options: --memory=5g -v s2-android-gradle-home:/root/.gradle -v s2-android-sdk:/opt/android-sdk
     timeout-minutes: 120
+    # Runs in parallel with gradle-test: both only need the SDK setup, not each
+    # other. Lint is the long pole on a cold cache, so gating tests behind it
+    # serialised ~2x wall clock for no correctness benefit.
     needs: [gradle-setup]
     env:
       ANDROID_HOME: /opt/android-sdk
@@ -108,6 +111,18 @@ jobs:
           ls -la /opt/android-sdk /root/.gradle || true
           df -h /opt/android-sdk /root/.gradle || true
           free -m
+      # Share the Gradle dependency cache with gradle-test so the first job on a
+      # PR doesn't pay the full cold resolve twice. Cache-miss is safe: Gradle
+      # simply re-downloads. Keys match gradle-test's so either can populate it.
+      - name: Restore Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /root/.gradle/caches/modules-2
+            /root/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', '**/*.gradle*') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
       - name: Android SDK
         run: bash scripts/ci-android-sdk.sh
       - name: Lint gate self-tests
@@ -133,7 +148,7 @@ jobs:
       image: eclipse-temurin:21-jdk
       options: --memory=5g -v s2-android-gradle-home:/root/.gradle -v s2-android-sdk:/opt/android-sdk
     timeout-minutes: 55
-    needs: [gradle-setup, gradle-lint]
+    needs: [gradle-setup]
     env:
       ANDROID_HOME: /opt/android-sdk
       ANDROID_SDK_ROOT: /opt/android-sdk
