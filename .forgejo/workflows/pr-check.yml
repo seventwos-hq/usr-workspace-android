@@ -14,7 +14,7 @@ concurrency:
 # run pays the slow dependency download (dev VM external network is slow).
 jobs:
   pr-check:
-    runs-on: dev-vm
+    runs-on: fangtooth-dind-light
     container: node:24-bookworm
     timeout-minutes: 15
     steps:
@@ -36,7 +36,7 @@ jobs:
           PY
 
   gradle-setup:
-    runs-on: dev-vm-heavy
+    runs-on: fangtooth-dind-heavy
     container:
       image: eclipse-temurin:21-jdk
       options: --memory=5g -v s2-android-gradle-home:/root/.gradle -v s2-android-sdk:/opt/android-sdk
@@ -84,7 +84,7 @@ jobs:
 
 
   gradle-lint:
-    runs-on: dev-vm-heavy
+    runs-on: fangtooth-dind-heavy
     container:
       image: eclipse-temurin:21-jdk
       options: --memory=5g -v s2-android-gradle-home:/root/.gradle -v s2-android-sdk:/opt/android-sdk
@@ -143,7 +143,7 @@ jobs:
 
 
   gradle-test:
-    runs-on: dev-vm-heavy
+    runs-on: fangtooth-dind-heavy
     container:
       image: eclipse-temurin:21-jdk
       options: --memory=5g -v s2-android-gradle-home:/root/.gradle -v s2-android-sdk:/opt/android-sdk
@@ -178,7 +178,7 @@ jobs:
   # Semgrep CE (OSS CLI, no login/app/metrics). REPORT-ONLY: never fails the check.
   # Plan: propose making it blocking (drop `|| true`, use --error) after 2 weeks of reports.
   semgrep:
-    runs-on: dev-vm
+    runs-on: fangtooth-dind-light
     container: python:3.12-bookworm
     timeout-minutes: 20
     continue-on-error: true
